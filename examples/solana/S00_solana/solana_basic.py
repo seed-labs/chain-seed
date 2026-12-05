@@ -120,6 +120,6 @@ emu.render()
 # Compile docker-compose and the build context into ./output.
 docker = Docker(platform=platform)
 internet_map = InternetMap(emu, ".map.seed.emu")
-internet_map.setPorts([8091, 8092, 8093])
+internet_map.setPorts([8092, 8093])
 docker.addContainerBundle(internet_map)
 emu.compile(docker, str(EXAMPLE_DIR / "output"), override=True)

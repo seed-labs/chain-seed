@@ -202,7 +202,7 @@ def run(
     output_dir.parent.mkdir(parents=True, exist_ok=True)
     docker = Docker(platform=platform)
     internet_map = InternetMap(emu, ".map.seed.emu")
-    internet_map.setPorts([8091, 8092, 8093])
+    internet_map.setPorts([8092, 8093])
     docker.addContainerBundle(internet_map)
     if ether_view_enabled:
         # Create the explorer bundle; keep the suffix lowercase for Docker image names.

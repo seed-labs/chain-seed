@@ -4,8 +4,8 @@
 
 ## Implementation status
 
-ChainSeed 1.0.0 currently requires SeedEmu 2.0.0 (`seedemu>=2.0.0`).
-The SeedEmu `release` branch contains the network emulator and generic extension
+ChainSeed 1.0.0 targets SeedEmu `master` for the extension interfaces below.
+The SeedEmu `master` branch contains the network emulator and generic extension
 interfaces; blockchain implementations, images, and tests belong to ChainSeed.
 Both distributions support ordinary wheel installation. Imports additionally
 check the required `SystemProfile` and Docker hooks. Network definitions are

@@ -248,7 +248,7 @@ from chainseed.visualization import EthExplorer
 
 docker = Docker(platform=platform)
 internet_map = InternetMap(emu, ".map.seed.emu")
-internet_map.setPorts([8091, 8092, 8093])
+internet_map.setPorts([8092, 8093])
 docker.addContainerBundle(internet_map)
 if ether_view_enabled:
     explorer = EthExplorer(emu, ".eth.seed.emu")

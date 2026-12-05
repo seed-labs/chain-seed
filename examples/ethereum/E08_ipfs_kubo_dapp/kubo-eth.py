@@ -152,7 +152,7 @@ docker = Docker(platform=platform)
 docker.addImage(DockerImage('kubo-webhost-image', [], local = True), priority=-1)
 docker.setImageOverride(webHost, 'kubo-webhost-image')
 internet_map = InternetMap(emu, ".map.seed.emu")
-internet_map.setPorts([8091, 8092, 8093])
+internet_map.setPorts([8092, 8093])
 docker.addContainerBundle(internet_map)
 emu.compile(docker, OUTPUTDIR, override = True)
 
