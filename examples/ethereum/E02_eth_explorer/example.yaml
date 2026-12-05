@@ -77,13 +77,13 @@ runtime:
     - name: E02 EthExplorer services are running
       type: compose-ps
       services:
-        - clickhouse
-        - postgres
-        - redis
-        - littlebigtable
-        - rawbigtable
-        - ethexplorer-api-server
-        - seedemu-ethexplorer-web
+        - clickhouse.eth.seed.emu
+        - postgres.eth.seed.emu
+        - redis.eth.seed.emu
+        - littlebigtable.eth.seed.emu
+        - rawbigtable.eth.seed.emu
+        - ethexplorer-api-server.eth.seed.emu
+        - ethexplorer-web.eth.seed.emu
       retries: 90
       interval: 5
 

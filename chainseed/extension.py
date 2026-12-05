@@ -47,7 +47,7 @@ def check_seedemu_compatibility() -> None:
     if missing:
         raise RuntimeError(
             "chainseed is missing required SeedEmu capabilities: " + ", ".join(missing) + "; "
-            "install seedemu>=2.0.0 from the SeedEmu release branch with these extension interfaces. The distribution "
+            "install seedemu from the SeedEmu master branch with these extension interfaces. The distribution "
             "version alone does not identify these capabilities."
         )
 

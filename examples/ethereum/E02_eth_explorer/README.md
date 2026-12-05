@@ -37,7 +37,7 @@ from chainseed.visualization import EthExplorer
 emu.render()
 docker = Docker()
 internet_map = InternetMap(emu, ".map.seed.emu")
-internet_map.setPorts([8091, 8092, 8093])
+internet_map.setPorts([8092, 8093])
 docker.addContainerBundle(internet_map)
 explorer = EthExplorer(emu, ".eth.seed.emu")
 explorer.addInternalNetwork(asn="151", network_name="net0", ip_addresses=["10.151.0.16", "10.151.0.17"])

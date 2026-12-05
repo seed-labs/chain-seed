@@ -896,7 +896,7 @@ class EthereumService(Service):
                 exit(1)
         mkdir(self.__save_path)
         
-    def _doInstall(self, node: Node, server: Server):   ##这里的server是基类 service的render 传进来的
+    def _doInstall(self, node: Node, server: Server):
         self._log('installing eth on as{}/{}...'.format(node.getAsn(), node.getName()))
         if isinstance(server, LookingglassServer):
             server.install(node)

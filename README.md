@@ -18,20 +18,20 @@ and security experiments.
 ## Installation
 
 ChainSeed depends on SeedEmu. Follow the
-[SeedEmu installation instructions](https://github.com/seed-labs/seed-emulator/blob/development/README.md#getting-started)
+[SeedEmu installation instructions](https://github.com/seed-labs/seed-emulator/blob/master/README.md#getting-started)
 to set up the required environment, including Python 3.10, Docker Engine,
-and Docker Compose. Install SeedEmu 2.0.0 before ChainSeed 1.0.0.
+and Docker Compose. Install SeedEmu from `master` before ChainSeed 1.0.0.
 We recommend running a basic SeedEmu example to verify the environment
 before installing ChainSeed.
 
 To run the examples, clone both repositories into the same workspace, using the
-`release` branch of SeedEmu:
+`master` branch of SeedEmu:
 
 ```bash
 mkdir -p workspace
 cd workspace
 
-git clone --branch release https://github.com/seed-labs/seed-emulator.git
+git clone --branch master https://github.com/seed-labs/seed-emulator.git
 git clone https://github.com/seed-labs/chain-seed.git
 ```
 
@@ -66,8 +66,8 @@ uv pip install ../seed-emulator
 uv pip install .
 ```
 
-SeedEmu 2.0.0 is available on PyPI. For now, install the SeedEmu `release`
-checkout as above to test the extension interfaces required by ChainSeed.
+The SeedEmu `master` checkout provides the service image API required by
+ChainSeed. The PyPI SeedEmu 2.0.0 distribution predates this API.
 The examples remain in this repository.
 
 ## Quick start

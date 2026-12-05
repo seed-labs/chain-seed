@@ -14,7 +14,7 @@ from chainseed.testing import EthereumRuntimeTest
 
 
 EXPLORER_URL = os.environ.get("E02_ETH_EXPLORER_URL", "http://127.0.0.1:8090").rstrip("/")
-EXPLORER_SERVICE = "seedemu-ethexplorer-web"
+EXPLORER_SERVICE = "ethexplorer-web.eth.seed.emu"
 
 
 def record(test: EthereumRuntimeTest, name: str, command: str, ok: bool, stdout: str = "", stderr: str = "") -> None:

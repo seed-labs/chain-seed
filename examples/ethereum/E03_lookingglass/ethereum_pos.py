@@ -46,7 +46,7 @@ def run(output=None, platform=Platform.AMD64, override=False):
     output.parent.mkdir(parents=True, exist_ok=True)
     docker = Docker(platform=platform)
     internet_map = InternetMap(emu, ".map.seed.emu")
-    internet_map.setPorts([8091, 8092, 8093])
+    internet_map.setPorts([8092, 8093])
     docker.addContainerBundle(internet_map)
     emu.compile(docker, str(output), override=override)
     return emu
