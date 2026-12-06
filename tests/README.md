@@ -29,7 +29,7 @@ GitHub Actions.
 
 ChainSeed CI installs SeedEmu and the other dependencies declared in
 `pyproject.toml` from PyPI, then runs ChainSeed from the checkout. The
-[PyPI workflow](../.github/workflows/publish-pypi.yaml) verifies the installed
+[package validation workflow](../.github/workflows/package-validation.yaml) verifies the installed
 wheel and source distribution against the minimum supported SeedEmu release.
 
 `test_package_integration.py` compiles Ethereum PoA/PoW/PoS, Explorer, Monero,

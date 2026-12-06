@@ -12,5 +12,8 @@ distributions.
 For each new ChainSeed release, add a row and keep the previous rows. Update
 the package metadata in [pyproject.toml](../pyproject.toml) and the extension
 descriptor in [extension.py](../chainseed/extension.py) together. The
-[PyPI workflow](../.github/workflows/publish-pypi.yaml) installs the declared
-minimum SeedEmu version from PyPI and validates the wheel and source distribution.
+[package validation workflow](../.github/workflows/package-validation.yaml)
+installs the declared minimum SeedEmu version from PyPI and validates the
+wheel and source distribution.
+The [PyPI publishing workflow](../.github/workflows/publish-pypi.yaml) runs
+after a PR is merged into `main` and uploads new versions after validation.

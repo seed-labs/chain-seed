@@ -3,115 +3,58 @@ name: Publish ChainSeed to PyPI
 on:
   pull_request:
     branches: [main]
-  workflow_dispatch:
-    inputs:
-      version:
-        description: ChainSeed version to publish (for example, 1.0.0)
-        required: true
-        type: string
+    types: [closed]
 
 permissions:
   contents: read
 
+concurrency:
+  group: chainseed-pypi-publish
+  cancel-in-progress: false
+
 jobs:
-  build:
-    name: Build and check distributions
+  validate:
+    if: github.event.pull_request.merged == true
+    uses: ./.github/workflows/package-validation.yaml
+
+  release-state:
+    needs: validate
     runs-on: ubuntu-latest
     outputs:
-      version: ${{ steps.metadata.outputs.version }}
-      seedemu-version: ${{ steps.metadata.outputs.seedemu-version }}
+      publish: ${{ steps.check.outputs.publish }}
     steps:
-      - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.10"
-          cache: pip
-          cache-dependency-path: pyproject.toml
-      - name: Build the wheel and source distribution
-        run: |
-          python -m pip install build twine
-          python -m build
-          python -m twine check --strict dist/*
-      - name: Check the package version and read the SeedEmu minimum
-        id: metadata
+      - name: Check whether this version is already published
+        id: check
         env:
-          REQUESTED_VERSION: ${{ inputs.version }}
+          VERSION: ${{ needs.validate.outputs.version }}
         run: |
           python - <<'PY'
           import os
-          from email.parser import BytesParser
-          from pathlib import Path
-          from zipfile import ZipFile
+          from urllib.error import HTTPError
+          from urllib.request import urlopen
 
-          from packaging.requirements import Requirement
+          version = os.environ["VERSION"]
+          try:
+              with urlopen(f"https://pypi.org/pypi/chainseed/{version}/json", timeout=30):
+                  publish = False
+          except HTTPError as error:
+              if error.code != 404:
+                  raise
+              publish = True
 
-          wheel, = Path("dist").glob("*.whl")
-          with ZipFile(wheel) as archive:
-              path, = [name for name in archive.namelist() if name.endswith(".dist-info/METADATA")]
-              metadata = BytesParser().parsebytes(archive.read(path))
-
-          version = metadata["Version"]
-          requested = os.environ["REQUESTED_VERSION"]
-          if requested and requested != version:
-              raise SystemExit(f"Requested version {requested} does not match wheel version {version}")
-
-          dependencies = map(Requirement, metadata.get_all("Requires-Dist", []))
-          seedemu, = (dependency for dependency in dependencies if dependency.name.lower() == "seedemu")
-          minimum, = (specifier.version for specifier in seedemu.specifier if specifier.operator == ">=")
+          print(f"Publishing new version {version}" if publish else
+                f"Version {version} is already on PyPI")
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              print(f"version={version}", file=output)
-              print(f"seedemu-version={minimum}", file=output)
+              print(f"publish={str(publish).lower()}", file=output)
           PY
-      - uses: actions/upload-artifact@v6
-        with:
-          name: chainseed-distributions
-          path: dist/*
-          if-no-files-found: error
-
-  validate:
-    name: Validate installed ${{ matrix.distribution }}
-    needs: build
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        distribution: [wheel, sdist]
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.10"
-          cache: pip
-          cache-dependency-path: pyproject.toml
-      - uses: actions/download-artifact@v7
-        with:
-          name: chainseed-distributions
-          path: dist
-      - name: Install and compile examples with the minimum PyPI SeedEmu release
-        env:
-          CHAINSEED_VERSION: ${{ needs.build.outputs.version }}
-          SEEDEMU_VERSION: ${{ needs.build.outputs.seedemu-version }}
-          DISTRIBUTION: ${{ matrix.distribution }}
-        run: |
-          python -m venv "$RUNNER_TEMP/chainseed-package-env"
-          package_python="$RUNNER_TEMP/chainseed-package-env/bin/python"
-          if [ "$DISTRIBUTION" = wheel ]; then
-            artifacts=(dist/*.whl)
-          else
-            artifacts=(dist/*.tar.gz)
-          fi
-          "$package_python" -m pip install "seedemu==$SEEDEMU_VERSION" "${artifacts[@]}"
-          "$package_python" -m pip check
-          "$package_python" -I tests/installed_package_smoke.py --examples examples \
-            --expected-version "$CHAINSEED_VERSION" --expected-seedemu-version "$SEEDEMU_VERSION"
 
   publish:
-    name: Publish validated distributions
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    needs: validate
+    needs: [validate, release-state]
+    if: needs.release-state.outputs.publish == 'true'
     runs-on: ubuntu-latest
-    concurrency:
-      group: chainseed-pypi
     environment:
       name: pypi
       url: https://pypi.org/project/chainseed/
@@ -123,4 +66,5 @@ jobs:
         with:
           name: chainseed-distributions
           path: dist
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Publish validated distributions using Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@release/v1
