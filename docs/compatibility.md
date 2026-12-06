@@ -15,5 +15,25 @@ descriptor in [extension.py](../chainseed/extension.py) together. The
 [package validation workflow](../.github/workflows/package-validation.yaml)
 installs the declared minimum SeedEmu version from PyPI and validates the
 wheel and source distribution.
+
+## Publishing to PyPI
+
+Before the first release, add a [pending trusted publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
+in your PyPI account's **Publishing** settings.
+
+| PyPI field | Value |
+| --- | --- |
+| PyPI project name | `chainseed` |
+| GitHub owner | `seed-labs` |
+| Repository name | `chain-seed` |
+| Workflow name | `publish-pypi.yaml` |
+| Environment name | `pypi` |
+
+GitHub creates the `pypi` environment when the publish job first runs if the
+environment has not been configured in the repository.
+
+Open a release PR into `main` and wait for **Validate ChainSeed packages**
+to pass. Merge the PR when the release is ready.
 The [PyPI publishing workflow](../.github/workflows/publish-pypi.yaml) runs
-after a PR is merged into `main` and uploads new versions after validation.
+on the merged revision. It validates the distributions and uploads them when
+the version is new to PyPI.
