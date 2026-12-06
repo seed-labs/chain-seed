@@ -19,7 +19,7 @@ descriptor = ChainSeedExtension(
     distribution="chainseed",
     version="1.0.0",
     extension_api_version=1,
-    seedemu_min_version="2.0.0",
+    seedemu_min_version="2.0.1",
     owned_layer_names=(
         "EthereumService",
         "MoneroService",
@@ -47,7 +47,6 @@ def check_seedemu_compatibility() -> None:
     if missing:
         raise RuntimeError(
             "chainseed is missing required SeedEmu capabilities: " + ", ".join(missing) + "; "
-            "install seedemu from the SeedEmu master branch with these extension interfaces. The distribution "
-            "version alone does not identify these capabilities."
+            f"install seedemu {descriptor.seedemu_min_version} or a newer compatible release."
         )
 

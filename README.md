@@ -19,42 +19,17 @@ and security experiments.
 
 ChainSeed depends on SeedEmu. Follow the
 [SeedEmu installation instructions](https://github.com/seed-labs/seed-emulator/blob/master/README.md#getting-started)
-to set up the required environment, including Python 3.10, Docker Engine,
-and Docker Compose. Install SeedEmu from `master` before ChainSeed 1.0.0.
-We recommend running a basic SeedEmu example to verify the environment
-before installing ChainSeed.
-
-To run the examples, clone both repositories into the same workspace, using the
-`master` branch of SeedEmu:
-
-```bash
-mkdir -p workspace
-cd workspace
-
-git clone --branch master https://github.com/seed-labs/seed-emulator.git
-git clone https://github.com/seed-labs/chain-seed.git
-```
-
-```text
-workspace/
-├── seed-emulator/
-└── chain-seed/
-```
-
-Enter `chain-seed`, then choose either Conda or uv below. The commands use
-`../seed-emulator` to refer to the sibling SeedEmu checkout.
-
-```bash
-cd chain-seed
-```
+to set up Python 3.10, Docker Engine, and Docker Compose. Installing ChainSeed
+from PyPI also installs SeedEmu. See the
+[compatibility table](https://github.com/seed-labs/chain-seed/blob/main/docs/compatibility.md)
+for verified versions.
 
 ### Conda
 
 ```bash
 conda create -n chainseed python=3.10 pip -y
 conda activate chainseed
-python -m pip install ../seed-emulator
-python -m pip install .
+python -m pip install chainseed
 ```
 
 ### uv
@@ -62,13 +37,15 @@ python -m pip install .
 ```bash
 uv venv --python 3.10
 source .venv/bin/activate
-uv pip install ../seed-emulator
-uv pip install .
+uv pip install chainseed
 ```
 
-The SeedEmu `master` checkout provides the service image API required by
-ChainSeed. The PyPI SeedEmu 2.0.0 distribution predates this API.
-The examples remain in this repository.
+Clone this repository to run the examples.
+
+```bash
+git clone https://github.com/seed-labs/chain-seed.git
+cd chain-seed
+```
 
 ## Quick start
 

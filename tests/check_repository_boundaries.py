@@ -46,10 +46,15 @@ def check(seedemu: Path, chainseed: Path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--seedemu", type=Path, required=True)
+    parser.add_argument("--seedemu", type=Path, help="SeedEmu checkout to check (defaults to the installed package)")
     parser.add_argument("--chainseed", type=Path, default=Path(__file__).resolve().parents[1])
     args = parser.parse_args()
-    check(args.seedemu.resolve(), args.chainseed.resolve())
+    seedemu_root = args.seedemu
+    if seedemu_root is None:
+        import seedemu
+
+        seedemu_root = Path(seedemu.__file__).resolve().parents[1]
+    check(seedemu_root.resolve(), args.chainseed.resolve())
 
 
 if __name__ == "__main__":

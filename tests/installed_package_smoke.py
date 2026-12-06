@@ -1,4 +1,4 @@
-"""Run from outside either checkout after installing ordinary wheels."""
+"""Check installed distributions independently of the source checkout."""
 
 import argparse
 from importlib import metadata
@@ -12,12 +12,13 @@ import tempfile
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--examples", type=Path)
+    parser.add_argument("--expected-version")
+    parser.add_argument("--expected-seedemu-version")
     args = parser.parse_args()
 
     import seedemu
-    assert metadata.version("seedemu")
-    assert "site-packages" in str(Path(seedemu.__file__).resolve())
     import chainseed
+    from chainseed.extension import descriptor
     from chainseed.services.chainlink import ChainlinkService
     from chainseed.services.ethereum import EthereumService
     from chainseed.services.monero import MoneroService
@@ -27,13 +28,19 @@ def main():
 
     assert issubclass(EthExplorer, ContainerBundle)
 
-    assert "site-packages" in str(Path(chainseed.__file__).resolve())
+    assert "site-packages" in Path(seedemu.__file__).resolve().parts
+    assert "site-packages" in Path(chainseed.__file__).resolve().parts
     assert metadata.metadata("chainseed")["Name"] == "chainseed"
-    assert metadata.version("chainseed") == "1.0.0"
+    assert metadata.version("chainseed") == descriptor.version
+    if args.expected_version:
+        assert metadata.version("chainseed") == args.expected_version
+    if args.expected_seedemu_version:
+        assert metadata.version("seedemu") == args.expected_seedemu_version
+        assert descriptor.seedemu_min_version == args.expected_seedemu_version
     assert all((ChainlinkService, EthereumService, MoneroService, SolanaService))
     entries = metadata.distribution("chainseed").entry_points
     assert any(entry.name == "chainseed-test" for entry in entries)
-    print("Installed ChainSEED wheel and all protocol imports work")
+    print("Installed ChainSeed and all protocol imports work")
 
     if args.examples:
         with tempfile.TemporaryDirectory() as directory:
@@ -49,7 +56,7 @@ def main():
                     raise RuntimeError(result.stdout + result.stderr)
             assert (root / "pos-output/docker-compose.yml").is_file()
             assert (root / "poa.bin").is_file()
-            print("Copied Ethereum examples work with installed ChainSEED and SeedEmu wheels")
+            print("Copied Ethereum examples work with installed ChainSeed and SeedEmu packages")
             for example in ("E01_ethereum_pos", "E02_eth_explorer", "E03_lookingglass", "E04_faucet", "E05_deploy_contract", "E06_oracle", "E07_validator"):
                 manifest = root / "examples" / "ethereum" / example / "example.yaml"
                 result = subprocess.run(
