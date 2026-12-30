@@ -32,6 +32,18 @@ def createAccount():
 	saveAccountAsJson(new_account)
 	return account_address, private_key
 
+def loadAccount():
+    file_path = DIR_PREFIX + '/account.json'
+
+    if os.path.exists(file_path):
+        with open(file_path, 'r') as file:
+            acct = json.load(file)
+
+        logging.info("Using the deployer account placed at build time.")
+        return acct['address'], acct['private_key']
+
+    return createAccount()
+
 def saveAccountAsJson(account):
     # Data to be written to the JSON file
     acct = {{
@@ -107,7 +119,7 @@ def check_fund_result(web3, account_address):
 
 if __name__ == "__main__":
     web3 = connectEthNode()
-    account_address, private_key = createAccount()
+    account_address, private_key = loadAccount()
 
     if not isFaucetServerUp():
         exit()
