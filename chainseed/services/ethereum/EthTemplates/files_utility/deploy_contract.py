@@ -71,7 +71,7 @@ def deployContract(web3, private_key, contract_name, contract_abi, contract_byte
     else:
         with open(DIR_PREFIX + '/deployed_contracts/contract_address.txt', 'r') as address_file:
             contract_address = json.load(address_file)
-        contract[contract_name] = tx_receipt.contractAddress
+        contract_address[contract_name] = tx_receipt.contractAddress
         with open(DIR_PREFIX + '/deployed_contracts/contract_address.txt', 'w') as address_file:
             json.dump(contract_address, address_file, indent=4)
 
