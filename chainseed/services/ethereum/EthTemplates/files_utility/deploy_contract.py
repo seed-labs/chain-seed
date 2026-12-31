@@ -18,6 +18,8 @@ DIR_PREFIX = "{dir_prefix}"
 with open(DIR_PREFIX + '/contracts/contract_file_paths.txt') as contract_path_file:
     CONTRACT_FILE_PATHS = json.load(contract_path_file)
 
+CONSTRUCTOR_ARGS = {constructor_args}
+
 def connectEthNode():
     web3 = Web3(HTTPProvider(RPC_URL))
     while not web3.isConnected():
@@ -37,13 +39,13 @@ def readAccountFromJson():
 
     return acct['address'], acct['private_key']
 
-def deployContract(web3, private_key, contract_name, contract_abi, contract_bytecode):
+def deployContract(web3, private_key, contract_name, contract_abi, contract_bytecode, constructor_args=()):
     contract = web3.eth.contract(abi=contract_abi, bytecode=contract_bytecode)
 
     account = web3.eth.account.from_key(private_key)
     nonce = web3.eth.get_transaction_count(account.address)
 
-    transaction = contract.constructor().buildTransaction({{
+    transaction = contract.constructor(*constructor_args).buildTransaction({{
         'from': account.address,
         'nonce': nonce,
         'gas': 2000000,
@@ -71,7 +73,7 @@ def deployContract(web3, private_key, contract_name, contract_abi, contract_byte
     else:
         with open(DIR_PREFIX + '/deployed_contracts/contract_address.txt', 'r') as address_file:
             contract_address = json.load(address_file)
-        contract[contract_name] = tx_receipt.contractAddress
+        contract_address[contract_name] = tx_receipt.contractAddress
         with open(DIR_PREFIX + '/deployed_contracts/contract_address.txt', 'w') as address_file:
             json.dump(contract_address, address_file, indent=4)
 
@@ -85,4 +87,5 @@ if __name__ == "__main__":
         with open(paths['bin_path'], 'r') as bin_file:
             contract_bytecode = bin_file.read().strip()
         deployContract(web3=web3, private_key=private_key, contract_name=contract_name,
-                       contract_abi=contract_abi, contract_bytecode=contract_bytecode)
+                       contract_abi=contract_abi, contract_bytecode=contract_bytecode,
+                       constructor_args=CONSTRUCTOR_ARGS.get(contract_name, ()))

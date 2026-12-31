@@ -40,6 +40,8 @@ class EthUtilityServer(Server):
         self.__contract_to_deploy = {}
         self.__contract_to_deploy_container_path = {}
         self.__contract_to_deploy_content = {}
+        self.__constructor_args = {}
+        self.__deployer_key = None
         self.__port = port
 
     def setEthServerInfo(self, vnodeName:str, port:int):
@@ -93,7 +95,7 @@ class EthUtilityServer(Server):
         self.__faucet_port = port
         return self
     
-    def deployContractByFilePath(self, contract_name, abi_path, bin_path):
+    def deployContractByFilePath(self, contract_name, abi_path, bin_path, constructor_args=None):
         if not os.path.isabs(abi_path):
             base_dir = os.getcwd()
         
@@ -114,8 +116,25 @@ class EthUtilityServer(Server):
             'abi_path': self.DIR_PREFIX + f"/contracts/{contract_name}.abi",
             'bin_path': self.DIR_PREFIX + f"/contracts/{contract_name}.bin"
         }
-    
-    def deployContractByContent(self, contract_name, abi_content, bin_content):
+        if constructor_args:
+            self.__constructor_args[contract_name] = tuple(constructor_args)
+
+    def setDeployerAccountFromKey(self, key: str):
+        """!
+        @brief Set the account that deploys the contracts, from a private key.
+
+        The account is placed on the server at build time and reused on every
+        boot; the faucet funds it as usual. Without it, a new account is
+        created on every boot.
+
+        @param key private key hex string of the deployer account.
+
+        @returns self, for chaining API calls.
+        """
+        self.__deployer_key = key
+        return self
+
+    def deployContractByContent(self, contract_name, abi_content, bin_content, constructor_args=None):
         self.__contract_to_deploy_content[contract_name] = {
             'abi_content': abi_content,
             'bin_content': bin_content
@@ -124,6 +143,8 @@ class EthUtilityServer(Server):
             'abi_path': self.DIR_PREFIX + f"/contracts/{contract_name}.abi",
             'bin_path': self.DIR_PREFIX + f"/contracts/{contract_name}.bin"
         }
+        if constructor_args:
+            self.__constructor_args[contract_name] = tuple(constructor_args)
     
     def getBlockchain(self):
         return self.__blockchain
@@ -175,12 +196,21 @@ class EthUtilityServer(Server):
             dir_prefix  = self.DIR_PREFIX
         ))
 
-        node.setFile(self.DIR_PREFIX + '/deploy_contract.py', 
+        if self.__deployer_key:
+            from eth_account import Account
+
+            account = Account.from_key(self.__deployer_key)
+            node.setFile(self.DIR_PREFIX + '/account.json',
+                         json.dumps({'address': account.address,
+                                     'private_key': account.key.hex()}, indent=4))
+
+        node.setFile(self.DIR_PREFIX + '/deploy_contract.py',
                      UtilityServerFileTemplates['deploy_contract'].format(
             rpc_url    = self.__eth_node_url,
             rpc_port   = self.__eth_node_port,
             chain_id   = self.__chain_id,
-            dir_prefix = self.DIR_PREFIX
+            dir_prefix = self.DIR_PREFIX,
+            constructor_args = repr(self.__constructor_args)
         ))
 
         node.setFile(self.DIR_PREFIX  + '/utility_server.py', 
